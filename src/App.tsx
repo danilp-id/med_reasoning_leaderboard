@@ -1,7 +1,4 @@
 import { useEffect, useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
 
 function App() {
   const [count, setCount] = useState(0)
@@ -10,7 +7,7 @@ function App() {
 
   useEffect(() => {
     (async () => {
-      const r = await fetch("/public/data/leaderboard.txt")
+      const r = await fetch("/data/leaderboard.txt")
       const text = await r.text();
 
       let data = text.split("\n");
@@ -29,8 +26,8 @@ function App() {
   }, [])
 
   return (
-    <>
-      <table>
+    <div className='m-auto w-fit'>
+      <table className='m-auto'>
         <thead>
           <tr>{header.map((name) => <td>{name}</td>)}</tr>
         </thead>
@@ -40,7 +37,7 @@ function App() {
           </tr>
         )}
       </table>
-    </>
+    </div>
   )
 }
 
