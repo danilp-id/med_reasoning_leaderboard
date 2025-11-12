@@ -49,21 +49,13 @@ function App() {
         text: 'Model performance',
       },
     },
+    animation: {
+      duration: 0
+    },
   })
   const [chartData, setChartData] = useState({
-    labels: ["A", "B", "C", "D"],
-    datasets: [
-      {
-        label: "avg",
-        backgroundColor: 'rgba(255, 99, 132, 0.5)',
-        data: [1,2,3,4]
-      },
-      {
-        label: "logavg",
-        backgroundColor: 'rgba(53, 162, 235, 0.5)',
-        data: [4,3,2,1]
-      },
-    ]
+    labels: [],
+    datasets: []
   })
 
   const [filteredRows, setFilteredRows] = useState<string[][]>([])
@@ -75,7 +67,7 @@ function App() {
         //(selectedDataset === '' || row[1].match(new RegExp(selectedDataset, "i")))
       );
   }))
-  }, [selectedModel]);
+  }, [selectedModel, rows]);
 
   useEffect(() => {
     setChartData({
@@ -93,10 +85,6 @@ function App() {
         },
       ]
     })
-    //console.log(filteredRows);
-    // const labels = ;
-    // const avgs = filteredRows.map()
-    // //console.log('filteredRows', filteredRows);
   }, [filteredRows])
 
   const started = useRef(false);
@@ -123,14 +111,10 @@ function App() {
       setDatasets(["Dataset A", "Dataset B", "Dataset C"]);
 
       const params = new URLSearchParams(window.location.search);
-      const model = params.get('model');
-      const dataset = params.get('dataset');
-      if (model) {
-        setSelectedModel(model);
-      }
-      if (dataset) {
-        setSelectedDataset(dataset);
-      }
+      const model = params.get('model') || '';
+      const dataset = params.get('dataset') || '';
+      setSelectedModel(model);
+      setSelectedDataset(dataset);
 
       started.current = true;
     })();
