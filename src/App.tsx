@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /* 
 * As part of the benchmark launch we'd like to have an interactive leaderboard,
@@ -16,6 +16,7 @@ function App() {
   const [models, setModels] = useState<string[]>([]);
   const [datasets, setDatasets] = useState<string[]>([]);
 
+  const started = useRef(false);
   useEffect(() => {
     (async () => {
       const r = await fetch("/data/leaderboard.txt");
@@ -37,37 +38,62 @@ function App() {
       setModels([...new Set(rows.map(row => row[0]))]);
       //setDatasets([...new Set(rows.map(row => row[1]))]);
       setDatasets(["Dataset A", "Dataset B", "Dataset C"]);
+
+      const params = new URLSearchParams(window.location.search);
+      const model = params.get('model');
+      const dataset = params.get('dataset');
+      if (model) {
+        setSelectedModel(model);
+      }
+      if (dataset) {
+        setSelectedDataset(dataset);
+      }
+
+      started.current = true;
     })();
   }, []);
 
+  useEffect(() => {
+    if (!started.current) return;
+    const params = new URLSearchParams();
+    if (selectedModel) {
+      params.set('model', selectedModel);
+    }
+    if (selectedDataset) {
+      params.set('dataset', selectedDataset);
+    }
+    window.history.pushState({}, '', `${window.location.pathname}?${params.toString()}`);
+  }, [selectedModel, selectedDataset]);
+
   const filteredRows = rows.filter(row => {
     return (
-      (selectedModel === '' || row[0].match(new RegExp(selectedModel, "i"))) &&
-      (selectedDataset === '' || row[1].match(new RegExp(selectedDataset, "i")))
+      (selectedModel === '' || row[0].match(new RegExp(selectedModel, "i"))) //&&
+      //(selectedDataset === '' || row[1].match(new RegExp(selectedDataset, "i")))
     );
   });
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900 p-6">
-      <div className="bg-white dark:bg-gray-800 shadow-md dark:shadow-lg rounded-xl overflow-hidden">
+    <div className="min-h-screen items-center justify-center bg-gray-100 dark:bg-gray-900 p-6">
+      <div className="w-fit m-auto mt-5 bg-white dark:bg-gray-800 shadow-md dark:shadow-lg rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h1 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Med Reasoning LM Leaderboard</h1>
+          <h1 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Med Reasoning LLM Leaderboard</h1>
         </div>
 
         <div className="p-4">
           <div className="flex space-x-4 mb-4">
-            <div>
-              <label className="block text-sm text-gray-600 dark:text-gray-200">Select Model</label>
+            <div className='flex-1'>
+              <label className="block text-gray-600 dark:text-gray-200">Select Model</label>
               <input
                 type="text"
                 placeholder="Search model..."
-                className="mt-1 p-1 block w-full border-gray-300 rounded-md shadow-sm"
+                className="mt-1 p-1 block w-full border-gray-300 rounded-md shadow-sm dark:bg-gray-700"
+                value={selectedModel}
                 onChange={e => setSelectedModel(e.target.value)}
               />
               <select
                 onChange={e => setSelectedModel(e.target.value)}
                 value={selectedModel}
-                className="mt-1 p-1 block w-full border-gray-300 rounded-md shadow-sm"
+                className="mt-1 p-1 block w-full border-gray-300 rounded-md shadow-sm dark:bg-gray-700"
               >
                 <option value="">All Models</option>
                 {models.map((model, idx) => (
@@ -76,18 +102,19 @@ function App() {
               </select>
             </div>
 
-            <div>
-              <label className="block text-sm text-gray-600 dark:text-gray-200">Select Dataset</label>
+            <div className='flex-1'>
+              <label className="block text-gray-600 dark:text-gray-200">Select Dataset</label>
               <input
                 type="text"
                 placeholder="Search dataset..."
-                className="mt-1 p-1 block w-full border-gray-300 rounded-md shadow-sm"
+                className="mt-1 p-1 block w-full border-gray-300 rounded-md shadow-sm dark:bg-gray-700"
+                value={selectedDataset}
                 onChange={e => setSelectedDataset(e.target.value)}
               />
               <select
                 onChange={e => setSelectedDataset(e.target.value)}
                 value={selectedDataset}
-                className="mt-1 p-1 block w-full border-gray-300 rounded-md shadow-sm"
+                className="mt-1 p-1 block w-full border-gray-300 rounded-md shadow-sm dark:bg-gray-700"
               >
                 <option value="">All Datasets</option>
                 {datasets.map((dataset, idx) => (
