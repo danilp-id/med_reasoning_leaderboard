@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react'
 
+/* 
+* As part of the benchmark launch we'd like to have an interactive leaderboard,
+* preferably with a way to drill down to individual models on individual datasets. 
+* - Benjamin
+*/
+
 function App() {
   const [count, setCount] = useState(0)
   const [header, setHeader] = useState<string[]>([]);
