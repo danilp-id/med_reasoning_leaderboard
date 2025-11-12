@@ -67,7 +67,7 @@ function App() {
 
   const filteredRows = rows.filter(row => {
     return (
-      (selectedModel === '' || row[0].match(new RegExp(selectedModel, "i"))) //&&
+      (selectedModel === '' || row[0].match(new RegExp(selectedModel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), "i"))) //&&
       //(selectedDataset === '' || row[1].match(new RegExp(selectedDataset, "i")))
     );
   });
@@ -125,7 +125,7 @@ function App() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="table-auto border-collapse">
+            <table className="table-auto border-collapse w-full">
               <thead>
                 <tr className="bg-gray-50 dark:bg-gray-700">
                   {header.map((name, idx) => (
