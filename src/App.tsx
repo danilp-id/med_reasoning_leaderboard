@@ -93,7 +93,7 @@ function App() {
         },
       ]
     })
-    console.log(filteredRows);
+    //console.log(filteredRows);
     // const labels = ;
     // const avgs = filteredRows.map()
     // //console.log('filteredRows', filteredRows);
