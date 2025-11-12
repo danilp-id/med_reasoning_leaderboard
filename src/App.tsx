@@ -1,5 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+} from 'chart.js';
+import { Bar } from 'react-chartjs-2';
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend
+);
+
 /* 
 * As part of the benchmark launch we'd like to have an interactive leaderboard,
 * preferably with a way to drill down to individual models on individual datasets. 
@@ -15,6 +35,69 @@ function App() {
   const [selectedDataset, setSelectedDataset] = useState<string>('');
   const [models, setModels] = useState<string[]>([]);
   const [datasets, setDatasets] = useState<string[]>([]);
+
+  // chart
+  const [chartOptions, setChartOptions] = useState({
+    responsive: true,
+    aspectRatio: 3,
+    plugins: {
+      legend: {
+        position: 'top' as const,
+      },
+      title: {
+        display: true,
+        text: 'Model performance',
+      },
+    },
+  })
+  const [chartData, setChartData] = useState({
+    labels: ["A", "B", "C", "D"],
+    datasets: [
+      {
+        label: "avg",
+        backgroundColor: 'rgba(255, 99, 132, 0.5)',
+        data: [1,2,3,4]
+      },
+      {
+        label: "logavg",
+        backgroundColor: 'rgba(53, 162, 235, 0.5)',
+        data: [4,3,2,1]
+      },
+    ]
+  })
+
+  const [filteredRows, setFilteredRows] = useState<string[][]>([])
+
+  useEffect(() => {
+    setFilteredRows(rows.filter(row => {
+      return (
+        (selectedModel === '' || row[0].match(new RegExp(selectedModel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), "i"))) //&&
+        //(selectedDataset === '' || row[1].match(new RegExp(selectedDataset, "i")))
+      );
+  }))
+  }, [selectedModel]);
+
+  useEffect(() => {
+    setChartData({
+      labels: filteredRows.map((x) => x[0]),
+      datasets: [
+        {
+          label: "avg",
+          backgroundColor: 'rgba(255, 99, 132, 0.5)',
+          data: filteredRows.map((x) => x[1])
+        },
+        {
+          label: "logavg",
+          backgroundColor: 'rgba(53, 162, 235, 0.5)',
+          data: filteredRows.map((x) => x[2])
+        },
+      ]
+    })
+    console.log(filteredRows);
+    // const labels = ;
+    // const avgs = filteredRows.map()
+    // //console.log('filteredRows', filteredRows);
+  }, [filteredRows])
 
   const started = useRef(false);
   useEffect(() => {
@@ -65,16 +148,9 @@ function App() {
     window.history.pushState({}, '', `${window.location.pathname}?${params.toString()}`);
   }, [selectedModel, selectedDataset]);
 
-  const filteredRows = rows.filter(row => {
-    return (
-      (selectedModel === '' || row[0].match(new RegExp(selectedModel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), "i"))) //&&
-      //(selectedDataset === '' || row[1].match(new RegExp(selectedDataset, "i")))
-    );
-  });
-
   return (
     <div className="min-h-screen items-center justify-center bg-gray-100 dark:bg-gray-900 p-6">
-      <div className="w-fit m-auto mt-5 bg-white dark:bg-gray-800 shadow-md dark:shadow-lg rounded-xl overflow-hidden">
+      <div className="m-auto mt-5 bg-white dark:bg-gray-800 shadow-md dark:shadow-lg rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h1 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Med Reasoning LLM Leaderboard</h1>
         </div>
@@ -124,6 +200,7 @@ function App() {
             </div>
           </div>
 
+          <Bar options={chartOptions} data={chartData} />
           <div className="overflow-x-auto">
             <table className="table-auto border-collapse w-full">
               <thead>
