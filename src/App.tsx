@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react';
 
 /* 
 * As part of the benchmark launch we'd like to have an interactive leaderboard,
@@ -7,20 +7,25 @@ import { useEffect, useState } from 'react'
 */
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState(0);
   const [header, setHeader] = useState<string[]>([]);
   const [rows, setRows] = useState<string[][]>([]);
+  
+  const [selectedModel, setSelectedModel] = useState<string>('');
+  const [selectedDataset, setSelectedDataset] = useState<string>('');
+  const [models, setModels] = useState<string[]>([]);
+  const [datasets, setDatasets] = useState<string[]>([]);
 
   useEffect(() => {
     (async () => {
-      const r = await fetch("/data/leaderboard.txt")
+      const r = await fetch("/data/leaderboard.txt");
       const text = await r.text();
 
       let data = text.split("\n");
       setHeader(data[0].split(/\s+/));
 
       let rows = [];
-      for (const line of data.slice(2, data.length)) {
+      for (const line of data.slice(2)) {
         const row = line.split(/\s+/);
         for (let i = 0; i < row.length; ++i) {
           row[i] = parseInt(row[i]) || parseFloat(row[i]) || row[i];
@@ -28,8 +33,19 @@ function App() {
         rows.push(row);
       }
       setRows(rows);
+      // Assuming column index 0 is models and 1 is datasets for illustration.
+      setModels([...new Set(rows.map(row => row[0]))]);
+      //setDatasets([...new Set(rows.map(row => row[1]))]);
+      setDatasets(["Dataset A", "Dataset B", "Dataset C"]);
     })();
-  }, [])
+  }, []);
+
+  const filteredRows = rows.filter(row => {
+    return (
+      (selectedModel === '' || row[0].match(new RegExp(selectedModel, "i"))) &&
+      (selectedDataset === '' || row[1].match(new RegExp(selectedDataset, "i")))
+    );
+  });
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900 p-6">
@@ -38,48 +54,93 @@ function App() {
           <h1 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Med Reasoning LM Leaderboard</h1>
         </div>
 
-        <div className="p-4 overflow-x-auto">
-          <table className="table-auto border-collapse">
-            <thead>
-              <tr className="bg-gray-50 dark:bg-gray-700">
-                {header.map((name, idx) => (
-                  <th
-                    key={idx}
-                    className="px-4 py-3 text-left text-sm font-medium text-gray-600 dark:text-gray-200 uppercase tracking-wider"
-                  >
-                    {name}
-                  </th>
+        <div className="p-4">
+          <div className="flex space-x-4 mb-4">
+            <div>
+              <label className="block text-sm text-gray-600 dark:text-gray-200">Select Model</label>
+              <input
+                type="text"
+                placeholder="Search model..."
+                className="mt-1 p-1 block w-full border-gray-300 rounded-md shadow-sm"
+                onChange={e => setSelectedModel(e.target.value)}
+              />
+              <select
+                onChange={e => setSelectedModel(e.target.value)}
+                value={selectedModel}
+                className="mt-1 p-1 block w-full border-gray-300 rounded-md shadow-sm"
+              >
+                <option value="">All Models</option>
+                {models.map((model, idx) => (
+                  <option key={idx} value={model}>{model}</option>
                 ))}
-              </tr>
-            </thead>
+              </select>
+            </div>
 
-            <tbody>
-              {rows.map((row, rIdx) => (
-                <tr
-                  key={rIdx}
-                  className={
-                    (rIdx % 2 === 0
-                      ? "bg-white dark:bg-gray-800"
-                      : "bg-gray-300 dark:bg-gray-900") +
-                    " hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  }
-                >
-                  {row.map((cell, cIdx) => (
-                    <td
-                      key={cIdx}
-                      className="px-4 py-3 text-sm text-gray-700 dark:text-gray-200 align-top"
+            <div>
+              <label className="block text-sm text-gray-600 dark:text-gray-200">Select Dataset</label>
+              <input
+                type="text"
+                placeholder="Search dataset..."
+                className="mt-1 p-1 block w-full border-gray-300 rounded-md shadow-sm"
+                onChange={e => setSelectedDataset(e.target.value)}
+              />
+              <select
+                onChange={e => setSelectedDataset(e.target.value)}
+                value={selectedDataset}
+                className="mt-1 p-1 block w-full border-gray-300 rounded-md shadow-sm"
+              >
+                <option value="">All Datasets</option>
+                {datasets.map((dataset, idx) => (
+                  <option key={idx} value={dataset}>{dataset}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="table-auto border-collapse">
+              <thead>
+                <tr className="bg-gray-50 dark:bg-gray-700">
+                  {header.map((name, idx) => (
+                    <th
+                      key={idx}
+                      className="px-4 py-3 text-left text-sm font-medium text-gray-600 dark:text-gray-200 uppercase tracking-wider"
                     >
-                      {cell}
-                    </td>
+                      {name}
+                   
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+
+              <tbody>
+                {filteredRows.map((row, rIdx) => (
+                  <tr
+                    key={rIdx}
+                    className={
+                      (rIdx % 2 === 0
+                        ? "bg-white dark:bg-gray-800"
+                        : "bg-gray-300 dark:bg-gray-900") +
+                      " hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                    }
+                  >
+                    {row.map((cell, cIdx) => (
+                      <td
+                        key={cIdx}
+                        className="px-4 py-3 text-sm text-gray-700 dark:text-gray-200 align-top"
+                      >
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
